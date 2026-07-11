@@ -1,0 +1,7 @@
+import {
+  "ZCZ6696/mooncachepolicykit" @cache,
+}
+
+options(
+  "is-main": true,
+)

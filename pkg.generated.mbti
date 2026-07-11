@@ -1,0 +1,120 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "ZCZ6696/mooncachepolicykit"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn admitted_runtime() -> CacheRuntime
+
+pub fn choose_victim(CacheState, EvictionPolicy) -> String
+
+pub fn evict_until_fit(CacheState, Int, EvictionPolicy) -> (CacheState, Array[String])
+
+pub fn hot_key_trace() -> Array[AccessEvent]
+
+pub fn lfu_runtime() -> CacheRuntime
+
+pub fn lru_runtime() -> CacheRuntime
+
+pub fn run_trace(CacheRuntime, Array[AccessEvent]) -> (CacheRuntime, TraceStats)
+
+pub fn sample_trace() -> Array[AccessEvent]
+
+// Errors
+
+// Types and methods
+pub(all) struct AccessEvent {
+  key : String
+  weight : Int
+  tick : Int
+}
+pub fn AccessEvent::new(String, Int, Int) -> Self
+
+pub(all) struct CacheEntry {
+  key : String
+  weight : Int
+  frequency : Int
+  last_access : Int
+}
+pub fn CacheEntry::new(String, Int, Int) -> Self
+pub fn CacheEntry::to_json(Self) -> String
+pub fn CacheEntry::touch(Self, Int) -> Self
+
+pub(all) enum CacheOutcome {
+  Hit
+  MissAdmitted
+  MissRejected
+} derive(Eq, @debug.Debug)
+pub fn CacheOutcome::name(Self) -> String
+
+pub(all) struct CacheResult {
+  outcome : CacheOutcome
+  key : String
+  evicted : Array[String]
+}
+pub fn CacheResult::new(CacheOutcome, String, Array[String]) -> Self
+pub fn CacheResult::to_json(Self) -> String
+
+pub(all) struct CacheRuntime {
+  state : CacheState
+  sketch : FrequencySketch
+  policy : EvictionPolicy
+}
+pub fn CacheRuntime::access(Self, AccessEvent) -> (Self, CacheResult)
+pub fn CacheRuntime::new(Int, EvictionPolicy, Int) -> Self
+
+pub(all) struct CacheState {
+  capacity : Int
+  used : Int
+  entries : Array[CacheEntry]
+}
+pub fn CacheState::contains(Self, String) -> Bool
+pub fn CacheState::free(Self) -> Int
+pub fn CacheState::get(Self, String) -> CacheEntry
+pub fn CacheState::insert(Self, CacheEntry) -> Self
+pub fn CacheState::new(Int) -> Self
+pub fn CacheState::remove(Self, String) -> Self
+pub fn CacheState::to_json(Self) -> String
+pub fn CacheState::touch(Self, String, Int) -> Self
+pub fn CacheState::usage_percent(Self) -> Int
+
+pub(all) struct ClockCount {
+  key : String
+  count : Int
+}
+pub fn ClockCount::new(String, Int) -> Self
+
+pub(all) enum EvictionPolicy {
+  Lru
+  Lfu
+} derive(Eq, @debug.Debug)
+pub fn EvictionPolicy::name(Self) -> String
+
+pub(all) struct FrequencySketch {
+  threshold : Int
+  counts : Array[ClockCount]
+}
+pub fn FrequencySketch::estimate(Self, String) -> Int
+pub fn FrequencySketch::new(Int) -> Self
+pub fn FrequencySketch::observe(Self, String) -> Self
+pub fn FrequencySketch::should_admit(Self, String) -> Bool
+
+pub(all) struct TraceStats {
+  accesses : Int
+  hits : Int
+  misses : Int
+  admitted : Int
+  rejected : Int
+  evictions : Int
+}
+pub fn TraceStats::hit_rate_percent(Self) -> Int
+pub fn TraceStats::new() -> Self
+pub fn TraceStats::observe(Self, CacheResult) -> Self
+pub fn TraceStats::to_json(Self) -> String
+
+// Type aliases
+
+// Traits
+
